@@ -1,0 +1,170 @@
+<div class="pt-7 px-1">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row gap-4 mb-6">
+        <div class="flex-1">
+            <h2 class="text-xl font-bold text-gray-900">Liste des rendez-vous</h2>
+            <p class="text-sm text-gray-600 mt-1">
+                {{ totalAppointments }} rendez-vous trouvés
+            </p>
+        </div>
+        <div class="flex gap-3">
+            <!-- Bouton Ajouter -->
+            <button type="button" class="inline-flex items-center text-white bg-blue-700 hover:bg-blue-800 
+                       focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm 
+                       px-4 py-2.5 transition-colors duration-200">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M12 4v16m8-8H4"/>
+                </svg>
+                Nouveau rendez-vous
+            </button>
+        </div>
+    </div>
+
+    <!-- Tableau des rendez-vous avec scroll panne vertical et horizontal -->
+    <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+        <!-- Conteneur avec scroll vertical ET horizontal -->
+        <div class="relative" style="max-height: 500px; overflow: auto;">
+            <table class="w-full text-sm text-left text-gray-700 min-w-max">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
+                    <tr>
+                        <th scope="col" class="px-6 py-4 font-semibold whitespace-nowrap">ID</th>
+                        <th scope="col" class="px-6 py-4 font-semibold whitespace-nowrap">Date & Heure</th>
+                        <th scope="col" class="px-6 py-4 font-semibold whitespace-nowrap">Nom</th>
+                        <th scope="col" class="px-6 py-4 font-semibold whitespace-nowrap">Prénom</th>
+                        <th scope="col" class="px-6 py-4 font-semibold whitespace-nowrap">Docteur assigné</th>
+                        <th scope="col" class="px-6 py-4 font-semibold whitespace-nowrap">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-200">
+                    @if (isLoading) {
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center">
+                                <div class="flex justify-center items-center gap-3">
+                                    <svg class="animate-spin h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <span class="text-gray-600">Chargement des rendez-vous...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    } @else if (!pageRdv || !pageRdv.content || pageRdv.content.length === 0) {
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center">
+                                <div class="text-gray-500">
+                                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                    <p class="text-lg font-medium mb-2">Aucun rendez-vous trouvé</p>
+                                    <p class="text-sm">Commencez par ajouter un nouveau rendez-vous</p>
+                                </div>
+                            </td>
+                        </tr>
+                    } @else {
+                        @for (rd of pageRdv.content; track rd.id) {
+                            <tr class="hover:bg-gray-50 transition-colors duration-150">
+                                <td class="px-6 py-4 font-mono text-gray-600 whitespace-nowrap sticky left-0 bg-white border-r border-gray-200 z-5">
+                                    #{{ rd.id }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="font-medium">{{ formatDate(rd.dateRendezVous) }}</div>
+                                    <div class="text-gray-500 text-xs">{{ formatTime(rd.dateRendezVous) }}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    {{ rd.nom }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    {{ rd.prenom }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <!-- Colonne Docteur assigné - UN SEUL lien "Afficher" -->
+                                    <button (click)="showDoctorDetails(rd)"
+                                            class="text-blue-600 hover:text-blue-800 hover:underline font-medium text-sm
+                                                   transition-colors duration-200">
+                                        Afficher
+                                    </button>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <!-- Colonne Actions - BOUTONS SUR DEUX LIGNES -->
+                                    <div class="flex flex-col gap-2">
+                                        <!-- Ligne 1: Bouton Modifier -->
+                                        <div class="flex justify-center">
+                                            <button (click)="editAppointment(rd)"
+                                                    class="text-blue-600 hover:text-blue-800 p-1.5 rounded-md hover:bg-blue-50 
+                                                           transition-colors duration-200 flex items-center gap-1 w-full justify-center"
+                                                    title="Modifier">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                </svg>
+                                                <span class="text-xs">Modifier</span>
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- Ligne 2: Bouton Supprimer -->
+                                        <div class="flex justify-center">
+                                            <button (click)="deleteAppointment(rd)"
+                                                    class="text-red-600 hover:text-red-800 p-1.5 rounded-md hover:bg-red-50 
+                                                           transition-colors duration-200 flex items-center gap-1 w-full justify-center"
+                                                    title="Supprimer">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                                <span class="text-xs">Supprimer</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (pageRdv && pageRdv.totalPages > 1) {
+            <div class="px-6 py-4 border-t border-gray-200">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-sm text-gray-600">
+                        Page {{ currentPage + 1 }} sur {{ pageRdv.totalPages }}
+                        • {{ currentPageElements }} de {{ pageRdv.totalElements }} rendez-vous
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <button (click)="prevPage()"
+                                [disabled]="isFirstPage || isLoading"
+                                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 
+                                       rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed
+                                       transition-colors duration-200">
+                            Précédent
+                        </button>
+                        
+                        <div class="flex items-center gap-1">
+                            @for (page of pageNumbers; track page) {
+                                <button (click)="goToPage(page)"
+                                        [class]="page === currentPage ?
+                                                'px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg' :
+                                                'px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 
+                                                 rounded-lg hover:bg-gray-50 transition-colors duration-200'">
+                                    {{ page + 1 }}
+                                </button>
+                            }
+                        </div>
+                        
+                        <button (click)="nextPage()"
+                                [disabled]="isLastPage || isLoading"
+                                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 
+                                       rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed
+                                       transition-colors duration-200">
+                            Suivant
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

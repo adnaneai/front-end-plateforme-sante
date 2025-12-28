@@ -1,0 +1,117 @@
+<nav class="bg-neutral-primary fixed w-full z-20 top-0 left-0 h-20 border-b border-default">
+    <div class="max-w-screen-xl flex items-center justify-between mx-auto px-4 py-0 h-full">
+
+        <!-- Logo + sidebar mobile -->
+        <div class="flex items-center h-full">
+
+            <!-- Bouton sidebar mobile -->
+            <button data-drawer-target="default-sidebar" data-drawer-toggle="default-sidebar"
+                aria-controls="default-sidebar" type="button"
+                class="text-heading bg-transparent border border-transparent hover:bg-neutral-secondary-medium
+                       focus:ring-4 focus:ring-neutral-tertiary font-medium rounded-base text-sm p-2 focus:outline-none
+                       inline-flex sm:hidden">
+                <span class="sr-only">Open sidebar</span>
+                <svg class="w-6 h-6" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
+                        d="M5 7h14M5 12h14M5 17h14"/>
+                </svg>
+            </button>
+
+            <!-- Logo -->
+            <a href="" class="flex items-center mr-4 sm:mr-6">
+                <img src="images/logo.png" class="h-12 md:h-20" alt="Logo" />
+            </a>
+        </div>
+
+        <!-- Bouton menu mobile -->
+        <button data-collapse-toggle="navbar-default" type="button"
+            class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-body rounded-base md:hidden
+                   hover:bg-neutral-secondary-soft hover:text-heading focus:outline-none focus:ring-2
+                   focus:ring-neutral-tertiary"
+            aria-controls="navbar-default" aria-expanded="false">
+            <span class="sr-only">Open main menu</span>
+            <svg class="w-6 h-6" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
+                    d="M5 7h14M5 12h14M5 17h14"/>
+            </svg>
+        </button>
+
+        <!-- Menu Desktop -->
+        <div class="hidden md:flex items-center h-full" id="navbar-default">
+            <ul class="flex items-center h-full space-x-3 lg:space-x-6">
+
+                <li class="h-full flex items-center">
+                    <a href="#" class="flex items-center h-full px-3 text-fg-brand font-medium hover:text-fg-brand-hover">
+                        Home
+                    </a>
+                </li>
+
+                <li class="h-full flex items-center">
+                    <a href="#" class="flex items-center h-full px-3 text-heading font-medium hover:text-fg-brand">
+                        About
+                    </a>
+                </li>
+
+                <li class="h-full flex items-center">
+                    <a href="#" class="flex items-center h-full px-3 text-heading font-medium hover:text-fg-brand">
+                        Services
+                    </a>
+                </li>
+
+                <li class="h-full flex items-center">
+                    <a href="#" class="flex items-center h-full px-3 text-heading font-medium hover:text-fg-brand">
+                        Pricing
+                    </a>
+                </li>
+
+                <li class="h-full flex items-center">
+                    <a href="#" class="flex items-center h-full px-3 text-heading font-medium hover:text-fg-brand">
+                        Contact
+                    </a>
+                </li>
+
+                <!-- Search -->
+                <li class="h-full flex items-center ml-4">
+                    <form (submit)="onSearchSubmit($event)" class="w-48 md:w-56 lg:w-64">
+                        <div class="relative">
+                            <div class="absolute inset-y-0 start-0 flex items-center pl-3 pointer-events-none">
+                                <svg class="w-4 h-4 text-body" fill="none" viewBox="0 0 24 24">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
+                                        d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+                                </svg>
+                            </div>
+                            <input type="search" 
+                                   [(ngModel)]="searchKeyword"
+                                   (input)="onSearchInput($event)"
+                                   name="search"
+                                   class="block w-full py-2 pl-9 pr-20 bg-neutral-secondary-medium border border-default-medium
+                                          text-heading text-sm rounded-base focus:ring-brand focus:border-brand
+                                          placeholder:text-body"
+                                   placeholder="Rechercher rendez-vous..." />
+                            
+                            <!-- Bouton pour effacer la recherche -->
+                            @if (searchKeyword) {
+                                <button type="button"
+                                        (click)="clearSearch()"
+                                        class="absolute right-12 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            }
+                            
+                            <!-- Bouton Go -->
+                            <button type="submit"
+                                    class="absolute right-1.5 top-1/2 -translate-y-1/2 text-white bg-brand hover:bg-brand-strong
+                                           shadow-xs font-medium rounded text-xs px-3 py-1 focus:outline-none">
+                                Go
+                            </button>
+                        </div>
+                    </form>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
